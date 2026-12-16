@@ -1,0 +1,11 @@
+{
+  "name": "جابر للصيانة",
+  "short_name": "جابر",
+  "start_url": "/",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "theme_color": "#047763",
+  "background_color": "#f5f8f8",
+  "icons": [{ "src": "/logo.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

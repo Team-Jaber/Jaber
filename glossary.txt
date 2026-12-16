@@ -1,0 +1,121 @@
+compressor كمبروسر كومبريسور ضاغط كمبريسر
+filter فلتر مرشح فلاتر
+fan مروحة مروحه فان
+condenser مكثف كوندنسر
+evaporator مبخر ايفابوريتر
+pressure ضغط بريشر برشر
+temperature حرارة حراره تمبريتشر
+sensor حساس مستشعر سنسر سينسور
+fuse فيوز مصهر
+relay ريليه رليه مرحل
+switch سويتش مفتاح
+pump مضخة طرمبة طرمبه بمب
+valve صمام بلف محبس
+motor محرك موتور مكينة
+bearing رمان بلي بيرنق
+belt سير حزام
+noise صوت ازعاج ضجيج صجه
+clicking طقطقة يطقطق تكتكه طقطقه
+vibration اهتزاز يهتز تهتز ترج يرج رجة يرتج
+leak تسريب تهريب ينقط يهرب يقطر تنقيط
+water ماء مويه موية مياه
+oil زيت
+cooling تبريد يبرد بارد
+heating تدفئة تسخين يسخن
+stop يفصل فصل يتوقف يطفي يطفى يقطع
+start تشغيل يشتغل يشتغلش اشتغال
+weak ضعيف خفيف قليل منخفض low
+high مرتفع عالي زايد حار
+blocked انسداد مسدود مكتوم سده
+dirty متسخ وسخ غبار اتساخ مغبر
+air هواء هوا
+flow تدفق فلو
+drain صرف تصريف درين
+pipe انبوب ماسورة لي
+hose خرطوم هوز
+tank خزان تانكي
+level مستوى ليفل
+float عوامة
+seal مانع سيل
+gasket وجه جلدة جوان
+shaft عمود شفت
+impeller دفاعة امبلر
+speed سرعة سرعه
+rotation دوران يدور يلف
+reverse عكسي معكوس
+display شاشة شاشه دسبلي
+blank فاضي سوداء مطفية
+error خطأ ايرور عطل خلل
+code رمز كود
+warning تحذير تنبيه
+alarm انذار صفارة الارم يصفر
+battery بطارية بطاريه
+charger شاحن
+power طاقة كهرباء كهرب كهربا
+voltage جهد فولت فولتية
+current تيار امبير
+breaker قاطع بريكر
+cable كابل كيبل سلك
+connector موصل فيشة فيش
+board لوحة بورد
+control تحكم كنترول
+controller متحكم كنترولر
+thermostat ثرموستات ترموستات
+timer مؤقت تايمر
+capacitor كابستور كابستر
+resistance مقاومة
+circuit دائرة دارة
+connection اتصال توصيل
+network شبكة نت
+offline مفصول منقطع
+reset اعادة ريست
+calibration معايرة كالبريشن
+reading قراءة قراءات
+unstable متذبذب يتذبذب متقلب
+balance اتزان توازن
+weight وزن ثقل
+load حمل حمولة
+door باب
+lock قفل مقفل
+cover غطاء غطا
+screw مسمار برغي
+wheel عجلة كفر
+gear ترس قير
+chain سلسلة جنزير
+friction احتكاك يحك
+rust صدأ مصدي
+crack تشقق شرخ مكسور
+smell رائحة ريحة
+burning احتراق حريق محروق
+smoke دخان
+gas غاز فريون refrigerant
+humidity رطوبة
+ice ثلج تجمد يثلج
+light لمبة ضوء نور
+flashing يومض يرمش يغمز
+red احمر حمراء
+green اخضر خضراء
+yellow اصفر صفراء
+maintenance صيانة صيانه
+inspection فحص شيك
+replace استبدال تغيير تبديل
+clean تنظيف نظافة
+part قطعة قطع
+unit وحدة
+chiller تشيلر مبرد
+ac مكيف تكييف
+scale ميزان
+centrifuge طرد سنترفيوج
+dryer مجفف نشافة
+heater سخان
+boiler غلاية
+coolant سائل كولنت
+radiator رديتر مشع
+outlet مخرج
+inlet مدخل
+suction شفط سحب
+automatic تلقائي اوتو
+manual يدوي
+delay تأخير يتأخر
+minutes دقيقة دقايق دقائق
+
