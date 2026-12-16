@@ -27,7 +27,6 @@ const rights = {
   invite: [],
   settings: [],
   issue: ["lead"],
-  accept: ["lead"],
   remove: ["docs", "lead"],
 };
 function check(ok, msg = "تحقق من البيانات المدخلة") {
@@ -495,7 +494,6 @@ app.post("/api/do/:op", upload, async (req, res) => {
         id: id(),
       });
       break;
-    case "accept":
     case "settings":
       check(b.name && +b.limit >= 0);
       s.name = b.name;
