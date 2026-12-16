@@ -8,7 +8,7 @@
 
 ## التشغيل
 
-اختُبر على Windows مع Node.js 26 وChrome. من مجلد المشروع شغّل الأوامر التالية في PowerShell. تجاوز أول أمر إذا كانت الحزم مثبتة.
+اختُبر على Windows وmacOS مع Node.js 24 وChrome. من مجلد المشروع شغّل الأوامر التالية في PowerShell. تجاوز أول أمر إذا كانت الحزم مثبتة.
 
 ```powershell
 npm.cmd ci

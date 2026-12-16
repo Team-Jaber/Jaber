@@ -35,14 +35,14 @@ Open http://127.0.0.1:3090. The import downloads the manufacturer PDF and resets
 
 ## Finish the missing AI setup
 
-1. Create a key in your own account at [Groq Console](https://console.groq.com/keys).
-2. In `.env`, set `GROQ_API_KEY` to the private key. The template selects `AI_PROVIDER=groq` and `AI_MODEL=openai/gpt-oss-120b`.
+1. Create a key in your own account at [Google AI Studio](https://aistudio.google.com/apikey).
+2. In `.env`, set `GEMINI_API_KEY` to the private key. The template selects `AI_PROVIDER=gemini` and `AI_MODEL=gemini-3.1-flash-lite`; if Google rejects that model, change `AI_MODEL` to one listed for your key.
 3. Stop the running server with Ctrl+C and run `npm start` again.
 4. Run `npm run evaluate -- --live`. This command refuses to run without model configuration. Keep provider errors separate from legitimate unsupported-answer abstentions.
 5. Review every returned Arabic claim against the clicked original page. Capture the model name in the UI; a local-search label is not a successful AI answer.
 6. Record the continuous full demo and take a fresh slide 3 screenshot. On macOS, Shift+Command+5 opens screen recording.
 
-Never put keys in Git, screenshots, or chat. Gemini can also be configured using `AI_PROVIDER`, `GEMINI_API_KEY` and an available `AI_MODEL`; see [HACKATHON.md](HACKATHON.md).
+Never put keys in Git, screenshots, or chat. Groq can also be configured using `AI_PROVIDER=groq`, `GROQ_API_KEY` and `AI_MODEL=openai/gpt-oss-120b`; see [HACKATHON.md](HACKATHON.md).
 
 ## Saved evidence
 

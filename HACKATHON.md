@@ -34,16 +34,16 @@ The importer **resets the demo workspace** (demo chats, assets, docs, parts and 
 
 An API key is a private password allowing the app to call an AI provider. It is not a normal ChatGPT/Gemini subscription login.
 
-1. Open https://console.groq.com/keys and sign in. Create an API key in your own account.
+1. Open https://aistudio.google.com/apikey and sign in. Create an API key in your own account.
 2. Open the project's `.env` file in a text editor.
-3. Paste the key after `GROQ_API_KEY=`. Keep `AI_PROVIDER=groq` and `AI_MODEL=openai/gpt-oss-120b`.
+3. Paste the key after `GEMINI_API_KEY=`. Keep `AI_PROVIDER=gemini` and the `AI_MODEL` from the template (`gemini-3.1-flash-lite`).
 4. Save. Stop the server with Ctrl+C in the terminal that launched it, then run `npm start` again.
-5. Ask a new question. The answer should identify `groq / openai/gpt-oss-120b` as its mode. “بحث محلي” means no successful model answer was used.
-6. If the provider rejects the model, check the models available in your account at https://console.groq.com/docs/models and update `AI_MODEL`. HTTP/auth/quota errors must be fixed before claiming live-model validation.
+5. Ask a new question. The answer should identify `gemini / <AI_MODEL>` as its mode. “بحث محلي” means no successful model answer was used.
+6. If the provider rejects the model, check the models available to your key at https://ai.google.dev/gemini-api/docs/models and update `AI_MODEL`. HTTP/auth/quota errors must be fixed before claiming live-model validation.
 
-Do not paste keys into chat, screenshots, GitHub, or the browser console. The repository ignores `.env` files. You can use Gemini instead: set `AI_PROVIDER=gemini`, `GEMINI_API_KEY=...`, and `AI_MODEL` to a model currently available to your account; remove any conflicting AI_URL/AI_KEY overrides. Provider API usage can be billed by the provider.
+Do not paste keys into chat, screenshots, GitHub, or the browser console. The repository ignores `.env` files. You can use Groq instead: set `AI_PROVIDER=groq`, `GROQ_API_KEY=...` (from https://console.groq.com/keys), and `AI_MODEL=openai/gpt-oss-120b`; remove any conflicting AI_URL/AI_KEY overrides. Provider API usage can be billed by the provider.
 
-References: https://console.groq.com/docs/openai and https://ai.google.dev/gemini-api/docs/openai
+References: https://ai.google.dev/gemini-api/docs/openai and https://console.groq.com/docs/openai
 
 ## Test and measure
 
