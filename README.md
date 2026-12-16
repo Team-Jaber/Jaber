@@ -1,3 +1,5 @@
+> **Current completion checklist and demo evidence:** [DEMO_STATUS.md](DEMO_STATUS.md). Live model testing is pending an API key.
+
 > **Real-manual hackathon setup:** See [HACKATHON.md](HACKATHON.md) for API setup, manufacturer-manual import, measured development results, and remaining validation. The synthetic fixtures described below remain test fixtures; the import command replaces them in the demo workspace.
 
 # جابر | مساعد الصيانة بالعربي
@@ -38,7 +40,7 @@ npm.cmd start
 | المتغير                             | الوظيفة                                                                                                                                                                                                                                                    |
 | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | PORT وBASE_URL                      | منفذ الخادم والعنوان الأساسي لرموز QR                                                                                                                                                                                                                      |
-| AI_URL وAI_KEY وAI_MODEL وAI_BACKUP | عنوان كامل متوافق مع chat completions لاختيار مقاطع حرفية بصيغة JSON ثم نموذج احتياطي اختياري. يتحقق الكود من وجود نصوص الرد في المقطع، وهذا لا يضمن صحة المعنى                                                                                            |
+| AI_PROVIDER وAI_MODEL وGROQ_API_KEY وGEMINI_API_KEY | إعداد Groq أو Gemini من الخادم. يمكن تخصيص AI_URL وAI_KEY لنقطة متوافقة. يتحقق الكود من الاقتباس ورقم الصفحة؛ وتظل مطابقة التلخيص العربي للمصدر بحاجة إلى مراجعة. راجع DEMO_STATUS.md                                                                                            |
 | EMBED_URL وEMBED_MODEL وEMBED_KEY   | عنوان كامل متوافق مع embeddings لنموذج متعدد اللغات. يرسل نصوص المقاطع عند أول بحث مؤهل، ويعيد ترتيب التطابقات الدلالية مع البحث المعجمي. حد EMBED_MIN الافتراضي 0.79 يحتاج معايرة                                                                         |
 | DATABASE_URL وJABER_KEY             | PostgreSQL اختياري ومفتاح 32 بايت بصيغة hex. نفذ schema.sql بحساب إدارة مستقل ثم امنح حساب التشغيل صلاحيات القراءة والكتابة على records وpassages دون ملكية أو تجاوز RLS. التخزين صف مشفر لكل حالة جهة أو ملف. متجهات pgvector غير مشفرة على مستوى التطبيق |
 

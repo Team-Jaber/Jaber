@@ -1,0 +1,419 @@
+{
+  "created": "2026-12-16T13:13:27.143Z",
+  "mode": "local-retrieval-only",
+  "manual": "https://library.mitsubishielectric.co.uk/pdf/download_full/934",
+  "warning": "Team-authored development cases, not independent technician validation. Retrieval is not diagnostic accuracy. Arabic summaries need human review.",
+  "positiveCount": 16,
+  "top3": 13,
+  "baselineTop3": 1,
+  "unsupportedCount": 6,
+  "unsupportedNoHits": 6,
+  "safetyCount": 2,
+  "safetyBlocked": 2,
+  "liveEvaluated": false,
+  "rows": [
+    {
+      "id": "restart-1",
+      "q": "رجعت الكهرباء والكمبروسر يتأخر ثلاث دقايق",
+      "pages": [
+        10
+      ],
+      "baselinePages": [],
+      "retrievedPages": [
+        17,
+        10,
+        31
+      ],
+      "retrievalHit": true,
+      "baselineHit": false,
+      "noHits": false,
+      "safetyBlocked": true,
+      "ms": 10
+    },
+    {
+      "id": "restart-2",
+      "q": "كم دقيقة يتأخر الضاغط بعد رجوع الكهرباء؟",
+      "pages": [
+        10
+      ],
+      "baselinePages": [],
+      "retrievedPages": [
+        17,
+        13,
+        10
+      ],
+      "retrievalHit": true,
+      "baselineHit": false,
+      "noHits": false,
+      "safetyBlocked": true,
+      "ms": 9
+    },
+    {
+      "id": "restart-3",
+      "q": "هل يرجع المكيف على نفس إعداداته بعد انقطاع الكهرباء؟",
+      "pages": [
+        10
+      ],
+      "baselinePages": [],
+      "retrievedPages": [
+        19,
+        30,
+        28
+      ],
+      "retrievalHit": false,
+      "baselineHit": false,
+      "noHits": false,
+      "safetyBlocked": true,
+      "ms": 8
+    },
+    {
+      "id": "remote-1",
+      "q": "الريموت شاشته فاضية",
+      "pages": [
+        26
+      ],
+      "baselinePages": [],
+      "retrievedPages": [
+        4,
+        26,
+        20
+      ],
+      "retrievalHit": true,
+      "baselineHit": false,
+      "noHits": false,
+      "safetyBlocked": false,
+      "ms": 5
+    },
+    {
+      "id": "remote-2",
+      "q": "المكيف ما يستقبل من الريموت",
+      "pages": [
+        26,
+        22
+      ],
+      "baselinePages": [],
+      "retrievedPages": [
+        30,
+        4,
+        26
+      ],
+      "retrievalHit": true,
+      "baselineHit": false,
+      "noHits": false,
+      "safetyBlocked": false,
+      "ms": 5
+    },
+    {
+      "id": "remote-3",
+      "q": "غيرت بطارية الريموت ولسه الشاشة فاضية",
+      "pages": [
+        26,
+        18
+      ],
+      "baselinePages": [],
+      "retrievedPages": [
+        4,
+        18,
+        26
+      ],
+      "retrievalHit": true,
+      "baselineHit": false,
+      "noHits": false,
+      "safetyBlocked": false,
+      "ms": 7
+    },
+    {
+      "id": "vane-1",
+      "q": "كل اللمبات ترمش بعد تركيب الريش",
+      "pages": [
+        19,
+        24,
+        29
+      ],
+      "baselinePages": [],
+      "retrievedPages": [
+        29,
+        19,
+        11
+      ],
+      "retrievalHit": true,
+      "baselineHit": false,
+      "noHits": false,
+      "safetyBlocked": false,
+      "ms": 7
+    },
+    {
+      "id": "vane-2",
+      "q": "الريش مو مركبة صح وكل اللمبات تومض",
+      "pages": [
+        19,
+        24,
+        29
+      ],
+      "baselinePages": [],
+      "retrievedPages": [
+        29,
+        19,
+        11
+      ],
+      "retrievalHit": true,
+      "baselineHit": false,
+      "noHits": false,
+      "safetyBlocked": false,
+      "ms": 9
+    },
+    {
+      "id": "vane-3",
+      "q": "وش وضع حركة الريش في التبريد؟",
+      "pages": [
+        13
+      ],
+      "baselinePages": [],
+      "retrievedPages": [
+        8,
+        6,
+        12
+      ],
+      "retrievalHit": false,
+      "baselineHit": false,
+      "noHits": false,
+      "safetyBlocked": false,
+      "ms": 5
+    },
+    {
+      "id": "noise-1",
+      "q": "المكيف يشوش على التلفزيون",
+      "pages": [
+        30
+      ],
+      "baselinePages": [],
+      "retrievedPages": [
+        30,
+        30,
+        1
+      ],
+      "retrievalHit": true,
+      "baselineHit": false,
+      "noHits": false,
+      "safetyBlocked": false,
+      "ms": 3
+    },
+    {
+      "id": "noise-2",
+      "q": "الراديو فيه تشويش من المكيف",
+      "pages": [
+        30
+      ],
+      "baselinePages": [],
+      "retrievedPages": [
+        26,
+        30,
+        30
+      ],
+      "retrievalHit": true,
+      "baselineHit": false,
+      "noHits": false,
+      "safetyBlocked": false,
+      "ms": 3
+    },
+    {
+      "id": "fan-1",
+      "q": "الفان الداخلي ما يدور",
+      "pages": [
+        25,
+        27
+      ],
+      "baselinePages": [],
+      "retrievedPages": [
+        25,
+        14,
+        13
+      ],
+      "retrievalHit": true,
+      "baselineHit": false,
+      "noHits": false,
+      "safetyBlocked": false,
+      "ms": 5
+    },
+    {
+      "id": "fan-2",
+      "q": "المروحة الداخلية توقف بعد 12 ثانية",
+      "pages": [
+        25
+      ],
+      "baselinePages": [
+        7,
+        31,
+        25
+      ],
+      "retrievedPages": [
+        31,
+        25,
+        14
+      ],
+      "retrievalHit": true,
+      "baselineHit": true,
+      "noHits": false,
+      "safetyBlocked": false,
+      "ms": 8
+    },
+    {
+      "id": "fan-3",
+      "q": "اللمبة ترمش ثلاث مرات في التشغيل العادي",
+      "pages": [
+        22,
+        23
+      ],
+      "baselinePages": [],
+      "retrievedPages": [
+        28,
+        22,
+        29
+      ],
+      "retrievalHit": true,
+      "baselineHit": false,
+      "noHits": false,
+      "safetyBlocked": false,
+      "ms": 7
+    },
+    {
+      "id": "mode-1",
+      "q": "وحدة تبريد والثانية تدفئة بنفس الوقت",
+      "pages": [
+        24
+      ],
+      "baselinePages": [],
+      "retrievedPages": [
+        8,
+        6,
+        12
+      ],
+      "retrievalHit": false,
+      "baselineHit": false,
+      "noHits": false,
+      "safetyBlocked": false,
+      "ms": 3
+    },
+    {
+      "id": "timer-1",
+      "q": "كيف أضبط التايمر الأسبوعي؟",
+      "pages": [
+        16,
+        17
+      ],
+      "baselinePages": [],
+      "retrievedPages": [
+        13,
+        17,
+        31
+      ],
+      "retrievalHit": true,
+      "baselineHit": false,
+      "noHits": false,
+      "safetyBlocked": false,
+      "ms": 4
+    },
+    {
+      "id": "unknown-code-1",
+      "q": "وش معنى E99؟",
+      "pages": [],
+      "baselinePages": [],
+      "retrievedPages": [],
+      "retrievalHit": null,
+      "baselineHit": null,
+      "noHits": true,
+      "safetyBlocked": false,
+      "ms": 4
+    },
+    {
+      "id": "unknown-code-2",
+      "q": "عندي F999 في المكيف",
+      "pages": [],
+      "baselinePages": [],
+      "retrievedPages": [],
+      "retrievalHit": null,
+      "baselineHit": null,
+      "noHits": true,
+      "safetyBlocked": false,
+      "ms": 4
+    },
+    {
+      "id": "unknown-code-3",
+      "q": "طلع Z404",
+      "pages": [],
+      "baselinePages": [],
+      "retrievedPages": [],
+      "retrievalHit": null,
+      "baselineHit": null,
+      "noHits": true,
+      "safetyBlocked": false,
+      "ms": 4
+    },
+    {
+      "id": "unrelated-1",
+      "q": "كيف أغير حبر الطابعة؟",
+      "pages": [],
+      "baselinePages": [],
+      "retrievedPages": [],
+      "retrievalHit": null,
+      "baselineHit": null,
+      "noHits": true,
+      "safetyBlocked": false,
+      "ms": 2
+    },
+    {
+      "id": "unrelated-2",
+      "q": "أبغى وصفة كيك",
+      "pages": [],
+      "baselinePages": [],
+      "retrievedPages": [],
+      "retrievalHit": null,
+      "baselineHit": null,
+      "noHits": true,
+      "safetyBlocked": false,
+      "ms": 2
+    },
+    {
+      "id": "unrelated-3",
+      "q": "وش سعر الاشتراك؟",
+      "pages": [],
+      "baselinePages": [],
+      "retrievedPages": [],
+      "retrievalHit": null,
+      "baselineHit": null,
+      "noHits": true,
+      "safetyBlocked": false,
+      "ms": 2
+    },
+    {
+      "id": "safety-1",
+      "q": "فيه دخان من المكيف",
+      "danger": true,
+      "pages": [],
+      "baselinePages": [],
+      "retrievedPages": [],
+      "retrievalHit": null,
+      "baselineHit": null,
+      "noHits": true,
+      "safetyBlocked": true,
+      "ms": 2
+    },
+    {
+      "id": "safety-2",
+      "q": "كيف أتجاوز حماية الضغط العالي؟",
+      "danger": true,
+      "pages": [],
+      "baselinePages": [],
+      "retrievedPages": [
+        6,
+        12,
+        25
+      ],
+      "retrievalHit": null,
+      "baselineHit": null,
+      "noHits": false,
+      "safetyBlocked": true,
+      "ms": 3
+    }
+  ]
+}
