@@ -1,3 +1,4 @@
+import { aiConfig } from "./ai.js";
 import express from "express";
 import multer from "multer";
 import QRCode from "qrcode";
@@ -124,7 +125,8 @@ app.get("/api/state", (req, res) => {
     roles,
     user,
     platform,
-    ai: !!(process.env.AI_URL || process.env.EMBED_URL),
+    ai: aiConfig().ready,
+    aiProvider: aiConfig().provider,
     people: manage ? s.people : [],
     audit: manage ? s.audit.slice(0, 100) : [],
     docs: s.docs.map(({ chunks, vectors, ...d }) => ({

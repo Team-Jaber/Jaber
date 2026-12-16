@@ -192,7 +192,11 @@ function diagnosis() {
   const samples = globalSearch
     ? ["وش جدول الصيانة؟", "E04"]
     : a.tag === "AC-001"
-      ? ["المكيف يفصل بعد خمس دقايق", "التبريد ضعيف", "يظهر رمز E04"]
+      ? [
+          "رجعت الكهرباء والكمبروسر يتأخر ثلاث دقايق",
+          "الريموت شاشته فاضية",
+          "وش معنى E99؟",
+        ]
       : a.tag === "P-002"
         ? ["تدفق الطرمبة ضعيف", "L01", "اهتزاز المضخة"]
         : a.tag === "LB-003"
@@ -211,7 +215,7 @@ function source(x) {
   if (x.order) return btn("حل معتمد", "print", "file-check", "bare", x.order);
   const d = get(s.docs, x.doc);
   if (!d) return "";
-  return `<a target="_blank" rel="noopener" href="/api/${d.ext === "pdf" || ["jpg", "jpeg", "png"].includes(d.ext) ? "file/" + d.id + "#page=" + x.page : "page/" + d.id + "/" + x.page}">${icon("book-open")}${h(x.name)} • ص ${x.page}</a>`;
+  return `<a target="_blank" rel="noopener" href="/api/${d.ext === "pdf" || ["jpg", "jpeg", "png"].includes(d.ext) ? "file/" + d.id + "#page=" + x.page : "page/" + d.id + "/" + x.page}">${icon("book-open")}${h(x.name)} • صفحة PDF ${x.page}</a>`;
 }
 function message(m, c, i) {
   const r = m.answer,
@@ -220,7 +224,7 @@ function message(m, c, i) {
     .map((x, n) => {
       const [, cause, steps] = x.text.split("|");
       const structured = x.order || get(s.docs, x.doc)?.demo;
-      return `<div class="evidence">${pill(x.level)}<h3>${h(x.cause || (structured && cause) || "مقطع ذو صلة")}</h3>${x.steps || (structured && steps) ? "<ol>" + (x.steps || steps.split(".").filter((t) => t.trim())).map((t) => "<li>" + h(t) + "</li>").join("") + "</ol>" : ""}<details ${!structured ? "open" : ""}><summary>النص الأصلي</summary><p>${h(x.text)}</p></details>${source(x)}${last && asset ? btn("انحلّت بهذا السبب", "order", "check", "outline", String(n)) : ""}</div>`;
+      return `<div class="evidence">${pill(x.level)}<h3>${h(x.cause || (structured && cause) || "مقطع ذو صلة")}</h3>${x.steps || (structured && steps) ? "<ol>" + (x.steps || steps.split(".").filter((t) => t.trim())).map((t) => "<li>" + h(t) + "</li>").join("") + "</ol>" : ""}${r.evidenceOnly ? "<p>" + h(x.text.slice(0, 260)) + (x.text.length > 260 ? "…" : "") + "</p>" : ""}<details ${x.quote ? "open" : ""}><summary>النص الأصلي</summary><p>${h(x.quote || x.text)}</p></details>${source(x)}${last && asset && !r.evidenceOnly ? btn("انحلّت بهذا السبب", "order", "check", "outline", String(n)) : ""}</div>`;
     })
     .join("");
   const suggestions = s.parts.filter(
@@ -230,7 +234,10 @@ function message(m, c, i) {
   );
   return `<div class="mine">${h(m.retry ? "ما انحلّت" : m.q)}${m.image ? '<img src="/api/file/' + m.image + '">' : ""}</div>
  <div class="answer"><strong>جابر</strong> <small>${h(r.mode)} • ${time(m.time)}</small>
- ${r.danger ? '<p class="warn">توقّف عن الفحص وصعّد الحالة لمختص مؤهل. لن تُعرض خطوات لهذا الخطر.</p>' : r.done ? "<p>جهّزت لك مسودة صيانة. راجعها واعتمدها للحفظ.</p>" : entries ? '<p class="warn">للفني المؤهل فقط. اتبع إجراء عزل الطاقة والقفل والتعليق المعتمد قبل فتح الجهاز. النتائج للمراجعة وليست تشخيصًا مؤكدًا.</p>' + entries : "<p>ما لقيت جوابًا موثّقًا في الأدلة المتاحة. " + h(r.question) + "</p>"}
+ ${r.normalized ? "<p><strong>فهم الوصف:</strong> <bdi>" + h(r.normalized) + "</bdi></p>" : ""}
+ ${r.aiError ? '<p class="warn">' + h(r.aiError) + "</p>" : ""}
+ ${r.evidenceOnly ? "<p>مقاطع بحث محلي للمراجعة، وليست إجابة تشخيصية من نموذج.</p>" : ""}
+ ${r.danger ? '<p class="warn">توقّف عن الفحص وصعّد الحالة لمختص مؤهل. لن تُعرض خطوات لهذا الخطر.</p>' : r.done ? "<p>جهّزت لك مسودة صيانة. راجعها واعتمدها للحفظ.</p>" : r.aiError && !entries ? "<p>لم يتم التحقق من إجابة. جرّب مرة أخرى أو راجع الدليل الأصلي.</p>" : entries ? '<p class="warn">للفني المؤهل فقط. اتبع إجراء عزل الطاقة والقفل والتعليق المعتمد قبل فتح الجهاز. النتائج للمراجعة وليست تشخيصًا مؤكدًا.</p>' + entries : "<p>ما لقيت جوابًا موثّقًا في الأدلة المتاحة. " + h(r.question) + "</p>"}
  ${m.note ? "<p>" + h(m.note) + "</p>" : ""}
  ${last ? '<div class="flex">' + (entries ? btn("ما انحلّت", "retry", "rotate-ccw", "outline") : "") + (c.status !== "escalated" ? btn("أحتاج مساعدة", "escalate", "headset", "outline") : "") + (asset ? btn("أمر عمل", "order", "clipboard-plus", "primary") : "") + suggestions.map((p) => btn("طلب " + h(p.title), "request", "package", "outline", p.id)).join("") + "</div>" : ""}</div>`;
 }

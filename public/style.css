@@ -762,3 +762,22 @@ summary {
     background: none;
   }
 }
+
+/* Keep the long model name clear of the equipment illustration. */
+.hero > div {
+  min-width: 0;
+  width: 64%;
+}
+.hero h1 bdi {
+  display: block;
+  text-align: right;
+}
+.evidence > p {
+  direction: ltr;
+  text-align: left;
+}
+@media (max-width: 640px) {
+  .hero > div {
+    width: 68%;
+  }
+}

@@ -1,6 +1,6 @@
 compressor كمبروسر كومبريسور ضاغط كمبريسر
 filter فلتر مرشح فلاتر
-fan مروحة مروحه فان
+fan مروحة مروحه فان fans
 condenser مكثف كوندنسر
 evaporator مبخر ايفابوريتر
 pressure ضغط بريشر برشر
@@ -14,7 +14,7 @@ valve صمام بلف محبس
 motor محرك موتور مكينة
 bearing رمان بلي بيرنق
 belt سير حزام
-noise صوت ازعاج ضجيج صجه
+noise صوت ازعاج ضجيج صجه تشويش يشوش
 clicking طقطقة يطقطق تكتكه طقطقه
 vibration اهتزاز يهتز تهتز ترج يرج رجة يرتج
 leak تسريب تهريب ينقط يهرب يقطر تنقيط
@@ -23,7 +23,7 @@ oil زيت
 cooling تبريد يبرد بارد
 heating تدفئة تسخين يسخن
 stop يفصل فصل يتوقف يطفي يطفى يقطع
-start تشغيل يشتغل يشتغلش اشتغال
+start تشغيل يشتغل يشتغلش اشتغال restart restarts
 weak ضعيف خفيف قليل منخفض low
 high مرتفع عالي زايد حار
 blocked انسداد مسدود مكتوم سده
@@ -41,10 +41,10 @@ gasket وجه جلدة جوان
 shaft عمود شفت
 impeller دفاعة امبلر
 speed سرعة سرعه
-rotation دوران يدور يلف
+rotation دوران يدور يلف rotating
 reverse عكسي معكوس
-display شاشة شاشه دسبلي
-blank فاضي سوداء مطفية
+display شاشة شاشه شاشته شاشتها دسبلي lcd
+blank فاضي فاضية فاضيه سوداء مطفية
 error خطأ ايرور عطل خلل
 code رمز كود
 warning تحذير تنبيه
@@ -59,7 +59,7 @@ cable كابل كيبل سلك
 connector موصل فيشة فيش
 board لوحة بورد
 control تحكم كنترول
-controller متحكم كنترولر
+controller متحكم كنترولر ريموت الريموت remote
 thermostat ثرموستات ترموستات
 timer مؤقت تايمر
 capacitor كابستور كابستر
@@ -91,8 +91,8 @@ smoke دخان
 gas غاز فريون refrigerant
 humidity رطوبة
 ice ثلج تجمد يثلج
-light لمبة ضوء نور
-flashing يومض يرمش يغمز
+lamp لمبة لمبات اللمبات ضوء نور lamps light
+flashing يومض يرمش يغمز ترمش تومض تلمع blinking
 red احمر حمراء
 green اخضر خضراء
 yellow اصفر صفراء
@@ -116,6 +116,10 @@ inlet مدخل
 suction شفط سحب
 automatic تلقائي اوتو
 manual يدوي
-delay تأخير يتأخر
+delay تأخير يتأخر يتاخر
 minutes دقيقة دقايق دقائق
 
+vane ريش ريشة ريشه ريشات الريش
+television تلفزيون التلفزيون tv
+radio راديو الراديو radios
+restart رجعت

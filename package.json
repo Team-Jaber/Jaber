@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node server.js",
+    "start": "node --env-file-if-exists=.env server.js",
+    "manual:import": "node --env-file-if-exists=.env scripts/import-manual.js",
+    "evaluate": "node --env-file-if-exists=.env scripts/evaluate.js",
     "test": "node --test"
   },
   "dependencies": {
