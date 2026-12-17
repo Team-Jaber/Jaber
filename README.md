@@ -44,6 +44,8 @@ quote → Technician opens the original PDF page**
 
 ## 📱 Demo
 
+**[▶ Watch the Jaber demo / شاهد عرض جابر (MP4)](docs/demo/Jaber_Demo_GitHub.mp4)**
+
 ### 1. Ask in dialect, get the manual page
 
 <p align="center">
