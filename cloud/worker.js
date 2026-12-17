@@ -70,6 +70,7 @@ async function make(db,env){
  const spaces=new Map(read('states')||[['demo',JSON.parse((await load('demo')).toString())]])
  const manual=spaces.get('demo').docs.find(d=>d.source)?.id
  const save=async()=>write('states',[...spaces])
+ if(seedDemoMaintenance(spaces.get('demo'))) await save()
  const create=async(org,name)=>{const s=workspace(name);spaces.set(org,s);return s}
  const blob=async(org,key,b)=>{const k='file:'+org+':'+key;if(b)return db.put(k,b);if(org==='demo'&&key===manual)return load('manual');return db.get(k)}
  const sessions={set(k,u){write('user:'+k,{u,expires:Date.now()+86400000})},get(k){if(!k)return;const r=read('user:'+k);if(r?.expires>Date.now())return r.u},delete(k){if(k)db.exec('DELETE FROM records WHERE k=?','user:'+k)}}

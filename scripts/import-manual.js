@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { spaces, save, blob } from "../store.js";
-import { chunks, id, workspace } from "../engine.js";
+import { chunks, id, seedDemoMaintenance, workspace } from "../engine.js";
 import { extract } from "../files.js";
 const source = "https://library.mitsubishielectric.co.uk/pdf/download_full/934";
 const filename = process.argv[2];
@@ -42,6 +42,7 @@ s.docs.push({
   pageCount: pages.length,
   chunks: chunks(pages),
 });
+seedDemoMaintenance(s);
 await blob("demo", doc, buffer);
 await save("demo");
 fs.writeFileSync("data/manual-pages.json", JSON.stringify(pages));

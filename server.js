@@ -9,6 +9,7 @@ import {
   blocked,
   chunks,
   diagnose,
+  seedDemoMaintenance,
   id,
   now,
   date,
@@ -16,6 +17,8 @@ import {
   codes,
 } from "./engine.js";
 import { ocr, extract, spreadsheet } from "./files.js";
+if (seedDemoMaintenance(spaces.get("demo"))) await save("demo");
+
 const app = express(),
   sessions = new Map();
 if (process.env.JABER_TUNNEL === "1") app.set("trust proxy", "loopback");

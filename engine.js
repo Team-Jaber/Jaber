@@ -131,7 +131,7 @@ export function rank(s, asset, q, use = true) {
         add({ doc: d.id, name: d.name, demo: !!d.demo }, c);
     }
   for (const c of s.orders)
-    if (c.review === "approved" && (!a || c.asset === a.id))
+    if (!c.sample && c.review === "approved" && (!a || c.asset === a.id))
       add(
         { order: c.id, name: "حل ميداني معتمد" },
         { text: [c.issue, c.cause, c.action].join(" | "), page: 1 },
@@ -217,6 +217,89 @@ function focusOnSection(hits, q) {
   return relevant.length ? relevant : hits;
 }
 
+function recentMaintenance(s, asset, query) {
+  if (!asset || !s.assets.some((a) => a.id === asset)) return [];
+  const terms = new Set(tokens(query));
+  const score = (record) =>
+    new Set(
+      tokens([record.issue, record.cause, record.action].join(" ")).filter(
+        (term) => terms.has(term),
+      ),
+    ).size;
+  return s.orders
+    .filter(
+      (record) =>
+        record.asset === asset &&
+        ["approved", "pm"].includes(record.review) &&
+        !blocked([record.issue, record.cause, record.action].join(" ")),
+    )
+    .map((record) => ({ record, score: score(record) }))
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        String(b.record.time).localeCompare(String(a.record.time)),
+    )
+    .slice(0, 4)
+    .map(({ record }) => ({
+      id: record.id,
+      time: record.time,
+      issue: String(record.issue || "").slice(0, 240),
+      cause: String(record.cause || "").slice(0, 300),
+      action: String(record.action || "").slice(0, 300),
+      type: record.review === "pm" ? "وقائية" : "إصلاح معتمد",
+      sample: record.sample === true,
+    }));
+}
+
+export function seedDemoMaintenance(s) {
+  const asset = s?.assets.find(
+    (a) => a.tag === "AC-001" && a.model === "MSZ-GF60VE",
+  );
+  if (
+    !asset ||
+    !s.docs.some((d) => d.asset === asset.id && d.source?.endsWith("/934"))
+  )
+    return false;
+  const examples = [
+    {
+      id: "demo-obh634-restart",
+      time: "2026-12-08T09:00:00Z",
+      issue: "تأخر التشغيل بعد انقطاع الكهرباء",
+      cause: "تأخر بدء الضاغط بعد عودة الكهرباء",
+      action: "سُجّل استئناف التشغيل بعد الانتظار",
+      review: "approved",
+    },
+    {
+      id: "demo-obh634-remote",
+      time: "2026-12-02T09:00:00Z",
+      issue: "ضعف استجابة الريموت",
+      cause: "بطاريات الريموت ضعيفة",
+      action: "تغيير بطاريات الريموت وتسجيل عودة الاستجابة",
+      review: "approved",
+    },
+    {
+      id: "demo-obh634-filter",
+      time: "2026-11-26T09:00:00Z",
+      issue: "صيانة دورية للفلتر",
+      cause: "صيانة وقائية",
+      action: "تنظيف الفلتر وتسجيل حالة تدفق الهواء",
+      review: "pm",
+    },
+  ];
+  const missing = examples.filter(
+    (entry) => !s.orders.some((o) => o.id === entry.id),
+  );
+  for (const entry of missing)
+    s.orders.push({
+      ...entry,
+      asset: asset.id,
+      name: "سجل تجريبي",
+      sample: true,
+      minutes: 10,
+    });
+  return missing.length > 0;
+}
+
 export async function diagnose(s, asset, q, skip = [], options = {}) {
   if (blocked(q)) return { danger: true, items: [] };
   if (
@@ -242,6 +325,8 @@ export async function diagnose(s, asset, q, skip = [], options = {}) {
       aiError = "تعذر الاتصال بالنموذج. المعروض بحث محلي فقط.";
     }
   }
+  options.progress?.("مراجعة الصيانات السابقة للجهاز");
+  const history = recentMaintenance(s, asset, [q, normalized].join(" "));
   options.progress?.("البحث في دليل الجهاز");
   // Exact codes must be present in the original source even after translation.
   const exact = codes(q);
@@ -257,6 +342,7 @@ export async function diagnose(s, asset, q, skip = [], options = {}) {
   let hits = rank(s, asset, [q, normalized, context].join(" ")).filter(
     (x) =>
       !skip.includes(x.text) &&
+      (!aiEnabled || !x.order) &&
       exact.every((code) => codes(x.text).includes(code)),
   );
   if (s.allowAI && process.env.EMBED_URL) {
@@ -290,6 +376,7 @@ export async function diagnose(s, asset, q, skip = [], options = {}) {
     return {
       items: [],
       notFound: true,
+      history,
       normalized,
       aiError,
       question: "وضّح العرض أو تحقق من موديل الجهاز.",
@@ -299,6 +386,7 @@ export async function diagnose(s, asset, q, skip = [], options = {}) {
     if (s.calls >= s.limit)
       return {
         items: [],
+        history,
         aiError: "وصلت إلى حد استخدام النموذج.",
         question: "لم يتم التحقق من إجابة بالنموذج.",
       };
@@ -308,6 +396,7 @@ export async function diagnose(s, asset, q, skip = [], options = {}) {
       let mode = config.provider + " / " + config.model;
       const evidenceOptions = {
         ...options,
+        history,
         used: (provider, model) => {
           mode = provider + " / " + model;
         },
@@ -327,6 +416,7 @@ export async function diagnose(s, asset, q, skip = [], options = {}) {
       }
       return {
         ...answer,
+        history,
         normalized,
         mode,
         notFound: !answer.items.length,
@@ -335,6 +425,7 @@ export async function diagnose(s, asset, q, skip = [], options = {}) {
     } catch {
       return {
         items: hits.slice(0, 3),
+        history,
         normalized,
         aiError: "تعذّر التحقق من إجابة النموذج. راجع المقتطفات الأصلية.",
         evidenceOnly: true,
@@ -346,6 +437,7 @@ export async function diagnose(s, asset, q, skip = [], options = {}) {
   return {
     mode: "بحث محلي — لم يُستخدم نموذج AI",
     items,
+    history,
     normalized,
     aiError,
     evidenceOnly: true,

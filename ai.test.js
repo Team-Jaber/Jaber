@@ -109,3 +109,75 @@ test("provider failures do not become AI answers", async () => {
     }
   }
 });
+test("diagnosis sends eligible history separately from manual evidence", async (t) => {
+  const s = workspace("history");
+  s.assets = [{ id: "a" }, { id: "b" }];
+  s.allowAI = true;
+  s.docs = [{ ...hits[0], asset: "a", id: "d", status: "ready", chunks: hits }];
+  s.orders = [
+    { id: "other", asset: "b", review: "approved", issue: "power restored" },
+    { id: "pending", asset: "a", review: "pending", issue: "power restored" },
+    { id: "rejected", asset: "a", review: "rejected", issue: "power restored" },
+    {
+      id: "repair",
+      asset: "a",
+      review: "approved",
+      time: "2026-11-01",
+      issue: "power restored",
+      name: "private name",
+    },
+    {
+      id: "pm",
+      asset: "a",
+      review: "pm",
+      time: "2026-12-01",
+      issue: "filter cleaned",
+    },
+  ];
+  const settings = {
+    AI_URL: "https://example.invalid/chat",
+    AI_MODEL: "test",
+    AI_KEY: "test",
+  };
+  for (const k of Object.keys(settings)) {
+    const old = process.env[k];
+    process.env[k] = settings[k];
+    t.after(() => {
+      if (old === undefined) delete process.env[k];
+      else process.env[k] = old;
+    });
+  }
+  let evidence;
+  t.mock.method(globalThis, "fetch", async (_url, request) => {
+    const input = JSON.parse(JSON.parse(request.body).messages[1].content);
+    if (input.passages) evidence = input;
+    const content = input.passages
+      ? {
+          items: [
+            {
+              index: 0,
+              quote: hits[0].text,
+              arabic: "تستأنف الوحدة التشغيل بعد عودة الكهرباء.",
+            },
+          ],
+          historyIndex: 0,
+        }
+      : { english: input.description };
+    return Response.json({
+      choices: [{ message: { content: JSON.stringify(content) } }],
+    });
+  });
+  const result = await diagnose(s, "a", "power restored");
+  assert.ok(evidence, JSON.stringify(result));
+  assert.deepEqual(
+    evidence.maintenanceHistory.map((r) => r.issue),
+    ["power restored", "filter cleaned"],
+  );
+  assert.equal(evidence.maintenanceHistory[0].name, undefined);
+  assert.equal(evidence.passages.length, 1);
+  assert.equal(result.historyUsed, "repair");
+  assert.equal(result.items[0].page, 10);
+  const unmatched = await diagnose(s, "a", "ZZ404");
+  assert.equal(unmatched.notFound, true);
+  assert.equal(unmatched.history.length, 2);
+});

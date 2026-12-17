@@ -222,6 +222,32 @@ function source(x) {
   if (!d || d.status !== "ready") return "";
   return `<a target="_blank" rel="noopener" href="/api/${d.ext === "pdf" || ["jpg", "jpeg", "png"].includes(d.ext) ? "file/" + d.id + "#page=" + x.page : "page/" + d.id + "/" + x.page}">${icon("book-open")}${h(x.name)} • صفحة PDF ${x.page}</a>`;
 }
+function maintenanceHistory(history, used) {
+  if (!history?.length) return "";
+  const entries = history
+    .map(
+      (record) =>
+        "<li>" +
+        h(record.issue) +
+        " • " +
+        h(record.type) +
+        (record.time ? " • " + h(record.time.slice(0, 10)) : "") +
+        (record.sample ? " • تجريبي" : "") +
+        (used === record.id ? " • استعان به النموذج" : "") +
+        (get(s.orders, record.id)
+          ? " " + btn("عرض التقرير", "print", "file-text", "bare", record.id)
+          : "") +
+        "</li>",
+    )
+    .join("");
+  return (
+    '<details class="evidence"><summary>سجل صيانة الجهاز (' +
+    history.length +
+    ")</summary><ul>" +
+    entries +
+    "</ul></details>"
+  );
+}
 function message(m, c, i) {
   const r = m.answer,
     last = i === c.messages.length - 1 && c.status !== "closed";
@@ -241,6 +267,7 @@ function message(m, c, i) {
  <div class="answer"><strong>جابر</strong> <small>${h(r.mode)} • ${time(m.time)}</small>
  ${visualOutput(r.visual)}
  ${r.normalized ? "<p><strong>فهم الوصف:</strong> <bdi>" + h(r.normalized) + "</bdi></p>" : ""}
+ ${maintenanceHistory(r.history, r.historyUsed)}
  ${r.aiError ? '<p class="warn">' + h(r.aiError) + "</p>" : ""}
  ${r.evidenceOnly ? "<p>مقاطع بحث محلي للمراجعة، وليست إجابة تشخيصية من نموذج.</p>" : ""}
  ${r.danger ? '<p class="warn">توقّف عن الفحص وصعّد الحالة لمختص مؤهل. لن تُعرض خطوات لهذا الخطر.</p>' : r.done ? "<p>جهّزت لك مسودة صيانة. راجعها واعتمدها للحفظ.</p>" : r.aiError && !entries ? "<p>لم يتم التحقق من إجابة. جرّب مرة أخرى أو راجع الدليل الأصلي.</p>" : entries ? '<p class="warn">للفني المؤهل فقط. اتبع إجراء عزل الطاقة والقفل والتعليق المعتمد قبل فتح الجهاز. النتائج للمراجعة وليست تشخيصًا مؤكدًا.</p>' + entries : r.notFound ? "<p>ما لقيت جوابًا موثّقًا في الأدلة المتاحة. " + h(r.question) + "</p>" : r.question ? "<p>" + h(r.question) + "</p>" : ""}
