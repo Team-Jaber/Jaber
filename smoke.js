@@ -32,10 +32,11 @@ try {
   await page.screenshot({ path: "data/desktop.png" });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: "data/mobile.png" });
-  await click("يظهر رمز E04");
+  await page.fill("[name=q]", "E04");
   await click("إرسال");
   await page.waitForSelector(".evidence");
-  await click("انحلّت بهذا السبب");
+  await click("أمر عمل");
+  await page.fill("[name=cause]", "سبب مؤكد من الفني");
   await page.fill("[name=action]", "تم تسجيل محاكاة");
   await click("اعتماد التقرير");
   await page.waitForSelector("#paper");

@@ -67,6 +67,56 @@ for (const [i, page, cause, all] of sets)
       if (correct(items[0])) top++;
       assert(items.some(correct));
     });
+test("normal lamp mode excludes recall table cross-references", async () => {
+  const data = workspace("lamp", true);
+  data.docs[0].chunks = [
+    {
+      page: 1,
+      text: "Upper lamp flashing. Blinking patterns of this mode differ from the ones of TROUBLESHOOTING CHECK TABLE.",
+    },
+    {
+      page: 2,
+      text: "TROUBLESHOOTING CHECK TABLE Before taking measures. Upper lamp flashing.",
+    },
+  ];
+  const out = await diagnose(
+    data,
+    data.assets[0].id,
+    "lamp flashing 3 times normal operation",
+  );
+  assert.deepEqual(
+    out.items.map((x) => x.page),
+    [2],
+  );
+  const recall = await diagnose(
+    data,
+    data.assets[0].id,
+    "lamp flashing 3 times recall",
+  );
+  assert.deepEqual(
+    recall.items.map((x) => x.page),
+    [1],
+  );
+});
+test("simultaneous heating and cooling finds the mode conflict table", async () => {
+  const data = workspace("modes", true);
+  data.docs[0].chunks = [
+    { page: 1, text: "Cool operation mode. Heat operation mode." },
+    {
+      page: 2,
+      text: "COOL and HEAT at the same time. Unify the operation mode.",
+    },
+  ];
+  const out = await diagnose(
+    data,
+    data.assets[0].id,
+    "وحدتين وحدة تبريد والثانية تدفئة",
+  );
+  assert.deepEqual(
+    out.items.map((x) => x.page),
+    [2],
+  );
+});
 test("metrics", () => console.log({ baseline, top }));
 test("عدم التخمين", async () => {
   for (const q of ["E040", "E05", "نقص الحبر", "المكيف", ""])

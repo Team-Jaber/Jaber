@@ -37,6 +37,45 @@ test("reject fabricated quotes and invalid indexes", () => {
 });
 test("model abstention remains empty", () =>
   assert.deepEqual(validateEvidence({ items: [] }, hits), []));
+test("a misplaced quote must resolve to a unique retrieved passage", () => {
+  const quote = hits[0].text;
+  const wrong = { doc: "other", page: 2, text: "An unrelated excerpt." };
+  const item = { index: 0, quote, arabic: "تستعيد الوحدة التشغيل." };
+  assert.equal(
+    validateEvidence({ items: [item] }, [wrong, ...hits])[0].page,
+    10,
+  );
+  assert.throws(() =>
+    validateEvidence({ items: [item] }, [
+      wrong,
+      ...hits,
+      { ...hits[0], page: 11 },
+    ]),
+  );
+});
+test("PDF line wrapping is insignificant but quote text must match", () => {
+  const wrapped = [
+    {
+      ...hits[0],
+      text: "The indoor unit starts\n automatically after a delay.",
+    },
+  ];
+  const item = {
+    index: 0,
+    quote: "The indoor unit starts automatically after a delay.",
+    arabic: "تعمل الوحدة الداخلية بعد تأخير.",
+  };
+  assert.equal(
+    validateEvidence({ items: [item] }, wrapped)[0].quote,
+    item.quote,
+  );
+  assert.throws(() =>
+    validateEvidence(
+      { items: [{ ...item, quote: item.quote.replace("indoor", "outdoor") }] },
+      wrapped,
+    ),
+  );
+});
 test("provider failures do not become AI answers", async () => {
   const saved = { ...process.env },
     old = global.fetch;

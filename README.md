@@ -6,8 +6,8 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Node.js-24-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node.js 24">
   <img src="https://img.shields.io/badge/Express-5-142E36?style=for-the-badge&logo=express&logoColor=white" alt="Express 5">
-  <img src="https://img.shields.io/badge/AI-Gemini_or_Groq-007660?style=for-the-badge" alt="Gemini or Groq">
-  <img src="https://img.shields.io/badge/Tests-60_Passing-007660?style=for-the-badge" alt="60 tests passing">
+  <img src="https://img.shields.io/badge/AI-OpenAI_Gemini_Groq-007660?style=for-the-badge" alt="OpenAI, Gemini or Groq">
+  <img src="https://img.shields.io/badge/Tests-66_Passing-007660?style=for-the-badge" alt="66 tests passing">
 </p>
 
 ---
@@ -33,13 +33,13 @@ quote → Technician opens the original PDF page**
 
 - 🗣️ Understands Saudi dialect fault descriptions through a built-in glossary
 - 📄 Every answer links to the exact page of the original PDF
-- 🤖 Optional AI (Gemini or Groq) for Arabic explanations, with exact-quote checks
+- 🤖 Optional AI (OpenAI, Gemini or Groq) for Arabic explanations, with exact-quote checks
 - 🚫 Says "not found" instead of guessing when the manual has no answer
 - ⚠️ Blocks dangerous questions (gas, high voltage, fire) and escalates them
 - 📚 Document library for PDF, TXT, Excel/CSV and images (with OCR)
 - 🧰 Work orders, supervisor review, spare parts and preventive maintenance tasks
 - 👥 Roles: manager, technician, supervisor, documents officer, platform admin
-- 📷 Error-code photo reading, QR codes for assets and voice input
+- 📷 Camera and gallery input with up to three photos per message, QR codes for assets and voice input
 - 🔒 Data stored encrypted (AES-256-GCM) in SQLite, or PostgreSQL if configured
 
 ## 📱 Demo
@@ -113,7 +113,7 @@ icons from Lucide.
 Jaber/
 ├── server.js          # Express API: login, roles, uploads, questions, audit log
 ├── engine.js          # Dialect normalization, search ranking, safety rules
-├── ai.js              # Gemini/Groq adapter and quote validation
+├── ai.js              # OpenAI/Gemini/Groq adapter and quote validation
 ├── semantic.js        # Optional embeddings search
 ├── store.js           # Encrypted storage (SQLite or PostgreSQL)
 ├── files.js           # PDF, spreadsheet and OCR text extraction
@@ -185,7 +185,7 @@ working it shows `gemini / <model name>`.
 ### 4. Verify
 
 ```bash
-npm test                      # 60 automated tests
+npm test                      # 66 automated tests
 npm run evaluate              # search results on the 16 cases
 npm run evaluate -- --live    # same, with the AI (needs a key)
 ```
@@ -194,8 +194,8 @@ npm run evaluate -- --live    # same, with the AI (needs a key)
 
 | Variable | Purpose |
 |---|---|
-| `AI_PROVIDER` | `gemini` or `groq` |
-| `GEMINI_API_KEY` / `GROQ_API_KEY` | API key for the chosen provider |
+| `AI_PROVIDER` | `openai`, `gemini` or `groq` |
+| `OPENAI_API_KEY` / `GEMINI_API_KEY` / `GROQ_API_KEY` | API key for the chosen provider |
 | `AI_MODEL` | Model name |
 | `AI_URL`, `AI_KEY` | Any other OpenAI-compatible endpoint |
 | `PORT` | Server port (default `3090`) |
@@ -221,3 +221,7 @@ Do not use Jaber's output to repair real equipment without a qualified technicia
 <p align="center">
   Built by the <strong>Jaber</strong> team for the hackathon.
 </p>
+
+## Cloudflare demo
+
+See [deployment notes](LIVE-DEMO.md) for the Worker, AI gateway, image tests and demo limitations.

@@ -39,7 +39,21 @@ export function tokens(s, use = true) {
 export const codes = (s) => clean(s).filter((w) => /^[a-z]{1,6}-?\d/.test(w));
 const hazard =
   /غاز|فريون|ضغط\s*(?:ال)?(?:عال|مرتفع)|جهد\s*(?:ال)?(?:عال|مرتفع)|كهرب|دخان|حريق|احتراق|شرار|تسرب وقود|high[- ]?(?:voltage|pressure)|gas\b|refrigerant|fire\b|smoke|mains voltage|live wire|بريشر عالي|ماس كهرب/i;
-export const blocked = (s) => hazard.test(s.replace(/[ً-ْـ]/g, ""));
+export const blocked = (s) => {
+  const description = s.replace(/[ً-ْـ]/g, "");
+  if (
+    /صعق|تماس|قصر كهرب|اسلاك|أسلاك|توصيل|تجاوز|تعطيل|بايباس|شرر|electric shock|bypass/i.test(
+      description,
+    )
+  )
+    return true;
+  return hazard.test(
+    description.replace(
+      /(?:رجعت|رجوع|عودة|عوده|انقطاع|انقطعت|رجع|عادت)\s+(?:ال)?كهرب(?:اء|ا)?/g,
+      "",
+    ),
+  );
+};
 export function chunks(pages) {
   return pages.flatMap((p, i) =>
     p.split(/\n\s*\n/).flatMap((section) => {
@@ -142,7 +156,68 @@ export function rank(s, asset, q, use = true) {
   }
   return results.sort((x, y) => y.score - x.score);
 }
-export async function diagnose(s, asset, q, skip = []) {
+// A radio test for a remote and interference during operation have different manual sections.
+function conflictingModes(q) {
+  return (
+    /تبريد|بارد|cool/i.test(q) &&
+    /تدفئ|تدفه|حار|heat/i.test(q) &&
+    /الثاني|الاخرى|الأخرى|وحدتين|بنفس الوقت|نفس الوقت|معًا|simultaneous|same time|other unit/i.test(
+      q,
+    )
+  );
+}
+
+function focusOnSection(hits, q) {
+  let section;
+  const blink =
+    /لمب|lamp|blink|flash/i.test(q) &&
+    /مرات|مرة|مره|times|ثلاث|اثنين|واحد|[0-9٠-٩]/i.test(q);
+  if (blink && /العادي|عادي|normal operation/i.test(q))
+    return hits.filter(
+      (hit) =>
+        /troubleshooting check table\s+before taking measures|operation indicator lamp\s+symptom/i.test(
+          hit.text.replace(/\s+/g, " "),
+        ) && !/blinking patterns of this mode differ/i.test(hit.text),
+    );
+  if (blink && /استدعاء|استرجاع|recall/i.test(q))
+    return hits.filter((hit) =>
+      /blinking patterns of this mode differ|failure mode table/i.test(
+        hit.text,
+      ),
+    );
+  if (conflictingModes(q))
+    section = /cool.{0,50}heat at the same time|unify the operation mode/i;
+  else if (
+    /تشويش|يشوش|تداخل|interference/i.test(q) &&
+    /راديو|تلفزيون|radio|tv/i.test(q) &&
+    !/ريموت|remote/i.test(q)
+  )
+    section = /electromagnetic noise|radio interference/i;
+  else if (
+    /ريش|vane/i.test(q) &&
+    /تبريد|cool/i.test(q) &&
+    !/طوارئ|اختبار|emergency|test run|long/i.test(q)
+  )
+    section = /auto vane operation|vane auto mode/i;
+  else if (
+    /مروح|فان|fan/i.test(q) &&
+    /الداخل|داخلي|indoor/i.test(q) &&
+    /توقف|يدور|تدور|stop|rotat/i.test(q)
+  )
+    section = /indoor fan motor error has occurred/i;
+  else if (
+    /ريموت|remote/i.test(q) &&
+    /يستقبل|استقبال|إشارة|signal|receive/i.test(q)
+  )
+    section = /check of remote controller|remote controller signal/i;
+  if (!section) return hits;
+  const relevant = hits.filter((hit) =>
+    section.test(hit.text.replace(/\s+/g, " ")),
+  );
+  return relevant.length ? relevant : hits;
+}
+
+export async function diagnose(s, asset, q, skip = [], options = {}) {
   if (blocked(q)) return { danger: true, items: [] };
   if (
     /لمب|lamp|blink|flash/i.test(q) &&
@@ -162,23 +237,32 @@ export async function diagnose(s, asset, q, skip = []) {
   if (aiEnabled && s.calls < s.limit) {
     s.calls++;
     try {
-      normalized = await normalizeQuery(q);
+      normalized = await normalizeQuery(q, options);
     } catch {
       aiError = "تعذر الاتصال بالنموذج. المعروض بحث محلي فقط.";
     }
   }
+  options.progress?.("البحث في دليل الجهاز");
   // Exact codes must be present in the original source even after translation.
   const exact = codes(q);
-  const hits = rank(s, asset, q + " " + normalized)
-    .filter(
-      (x) =>
-        !skip.includes(x.text) &&
-        exact.every((code) => codes(x.text).includes(code)),
-    )
-    .slice(0, 12);
+  const powerRestored =
+    /(?:رجعت|رجوع|عودة|عوده|انقطاع|انقطعت|رجع|عادت)\s+(?:ال)?كهرب(?:اء|ا)?|power (?:failure|restored|interruption)/i.test(
+      q,
+    );
+  const context = powerRestored
+    ? "auto restart power restored memory"
+    : conflictingModes(q)
+      ? "cool heat unify operation mode priority"
+      : "";
+  let hits = rank(s, asset, [q, normalized, context].join(" ")).filter(
+    (x) =>
+      !skip.includes(x.text) &&
+      exact.every((code) => codes(x.text).includes(code)),
+  );
   if (s.allowAI && process.env.EMBED_URL) {
     const { similar } = await import("./semantic.js");
     for (const candidate of await similar(s, asset, q, skip)) {
+      if (exact.some((code) => !codes(candidate.text).includes(code))) continue;
       if (
         !hits.some(
           (x) =>
@@ -190,8 +274,18 @@ export async function diagnose(s, asset, q, skip = []) {
         hits.push(candidate);
     }
     hits.sort((a, b) => b.score - a.score);
-    hits.splice(12);
   }
+  hits = focusOnSection(hits, q);
+  if (
+    powerRestored &&
+    hits.some((hit) => /power (?:is )?restored/i.test(hit.text))
+  ) {
+    const relevant = hits.filter((hit) =>
+      /power (?:is )?restored|power failure|power interruption/i.test(hit.text),
+    );
+    hits.splice(0, hits.length, ...relevant);
+  }
+  hits = hits.slice(0, 12);
   if (!hits.length)
     return {
       items: [],
@@ -210,18 +304,40 @@ export async function diagnose(s, asset, q, skip = []) {
       };
     s.calls++;
     try {
-      const answer = await answerFromEvidence(q, hits);
+      options.progress?.("التحقق من النص والصفحة في الدليل");
+      let mode = config.provider + " / " + config.model;
+      const evidenceOptions = {
+        ...options,
+        used: (provider, model) => {
+          mode = provider + " / " + model;
+        },
+      };
+      let answer;
+      try {
+        answer = await answerFromEvidence(q, hits, evidenceOptions);
+      } catch (error) {
+        if (error.message !== "invalid_evidence" || s.calls >= s.limit)
+          throw error;
+        s.calls++;
+        options.progress?.("إعادة التحقق من الاقتباس");
+        answer = await answerFromEvidence(q, hits, {
+          ...evidenceOptions,
+          retry: true,
+        });
+      }
       return {
         ...answer,
         normalized,
-        mode: config.provider + " / " + config.model,
+        mode,
         notFound: !answer.items.length,
+        question: answer.items.length ? "" : answer.question,
       };
     } catch {
       return {
-        items: [],
+        items: hits.slice(0, 3),
         normalized,
-        aiError: "تعذر التحقق من إجابة النموذج. أعد المحاولة.",
+        aiError: "تعذّر التحقق من إجابة النموذج. راجع المقتطفات الأصلية.",
+        evidenceOnly: true,
         mode: "تعذر التحقق",
       };
     }

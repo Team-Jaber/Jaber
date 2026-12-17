@@ -6,7 +6,9 @@ let s,
   view = "diagnosis",
   asset = params.get("asset") || "",
   chat = "",
-  file,
+  photos = [],
+  photoGeneration = 0,
+  preparingPhoto = false,
   scanner,
   timeout,
   loading = false,
@@ -20,7 +22,7 @@ const h = (x) =>
     .replaceAll("'", "&#39;");
 const icon = (n) => '<i data-lucide="' + n + '"></i>';
 const btn = (text, act, ic = "", cl = "", key = "") =>
-  `<button type="button" class="${cl}" data-act="${act}" data-id="${h(key)}" aria-label="${h(text || act)}">${ic ? icon(ic) : ""}${text}</button>`;
+  `<button type="button" class="${cl}" data-act="${act}" data-id="${h(key)}" aria-label="${h(text || { mic: "إملاء صوتي", menu: "القائمة", alerts: "التنبيهات", close: "إغلاق", logout: "تسجيل الخروج" }[act] || act)}">${ic ? icon(ic) : ""}${text ? "<span>" + text + "</span>" : ""}</button>`;
 const pill = (t, c = "") => `<span class="pill ${c}">${h(t)}</span>`;
 const box = (t) => "<section>" + t + "</section>",
   empty = (t = "لا توجد سجلات بعد") => '<p class="empty">' + t + "</p>";
@@ -103,7 +105,9 @@ async function api(path, body) {
     location.reload();
     throw Error("انتهت الجلسة");
   }
-  const json = await r.json();
+  const json = await r.json().catch(() => {
+    throw Error("انقطع الاتصال بالخادم. تأكد من رابط العرض وأعد المحاولة.");
+  });
   if (!r.ok) throw Error(json.error || "تعذر تنفيذ الطلب");
   return json;
 }
@@ -147,6 +151,7 @@ function login() {
   );
 }
 function render() {
+  app.classList.remove("show");
   if (!s.user) {
     app.innerHTML = login();
     return;
@@ -208,13 +213,13 @@ function diagnosis() {
   return `<div class="hero"><div>${info}<div class="flex">${btn("تغيير الجهاز", "choose", "chevrons-up-down", "outline")}${globalSearch ? "" : btn("تفاصيل الجهاز", "device", "arrow-up-left", "bare", asset)}</div></div>${a.tag === "AC-001" ? '<img src="/unit.svg" alt="">' : icon(globalSearch ? "library-big" : "cpu")}</div>
  <section class="chat"><div class="chathead">${row('<div class="flex"><span class="dot"></span><strong>محادثة جابر</strong></div>', btn("محادثة جديدة", "new", "plus", "bare"))}</div>
  <div id="stream">${c ? c.messages.map((m, i) => message(m, c, i)).join("") + (c.status === "closed" ? pill("تم إغلاق الحالة") : c.status === "escalated" ? pill("بمتابعة المشرف") : "") : `<div class="intro"><div class="spark">${icon("sparkles")}</div><h1>وش العطل اللي تواجهه؟</h1><p>اوصف اللي لاحظته بكلامك، أو صوّر رمز الخطأ على الشاشة.</p><div class="flex examples">${samples.map((t) => btn(t, "sample", "", "chip", t)).join("")}</div></div>`}</div>
- ${c?.status === "closed" ? btn("بدء محادثة جديدة", "new", "plus", "primary") : `<form data-op="ask" class="composer"><div id="attachment"></div><textarea name="q" placeholder="اكتب وصف العطل هنا..." required rows="2"></textarea><div class="tools"><div class="flex">${btn("إرفاق صورة", "photo", "image-plus", "bare")}<input id="photo" type="file" accept="image/jpeg,image/png" hidden>${btn("", "mic", "mic", "voice")}</div><button class="primary">إرسال ${icon("send-horizontal")}</button></div></form>`}
+ ${c?.status === "closed" ? btn("بدء محادثة جديدة", "new", "plus", "primary") : `<form data-op="ask" class="composer"><div id="attachment" class="photo-list"></div><p id="analysis-progress" role="status"></p><textarea name="q" placeholder="اكتب وصف العطل أو أرفق صورة..." rows="2"></textarea><div class="tools"><div class="flex">${btn("إرفاق صورة", "photo", "image-plus", "bare")}${btn("الكاميرا", "camera", "camera", "bare")}<input id="photo" type="file" accept="image/*" multiple hidden><input id="camera" type="file" accept="image/*" capture="environment" hidden>${btn("", "mic", "mic", "voice")}</div><button class="primary">إرسال ${icon("send-horizontal")}</button></div></form>`}
  <small class="hint">${icon("shield-check")} راجع المصدر قبل التنفيذ. جابر مساعد للفني المؤهل.</small></section>`;
 }
 function source(x) {
   if (x.order) return btn("حل معتمد", "print", "file-check", "bare", x.order);
   const d = get(s.docs, x.doc);
-  if (!d) return "";
+  if (!d || d.status !== "ready") return "";
   return `<a target="_blank" rel="noopener" href="/api/${d.ext === "pdf" || ["jpg", "jpeg", "png"].includes(d.ext) ? "file/" + d.id + "#page=" + x.page : "page/" + d.id + "/" + x.page}">${icon("book-open")}${h(x.name)} • صفحة PDF ${x.page}</a>`;
 }
 function message(m, c, i) {
@@ -232,12 +237,13 @@ function message(m, c, i) {
       p.asset === asset &&
       r.items.some((x) => x.text.includes(p.sku) || x.text.includes(p.title)),
   );
-  return `<div class="mine">${h(m.retry ? "ما انحلّت" : m.q)}${m.image ? '<img src="/api/file/' + m.image + '">' : ""}</div>
+  return `<div class="mine">${h(m.retry ? "ما انحلّت" : m.q)}${photoThumbnails(m)}</div>
  <div class="answer"><strong>جابر</strong> <small>${h(r.mode)} • ${time(m.time)}</small>
+ ${visualOutput(r.visual)}
  ${r.normalized ? "<p><strong>فهم الوصف:</strong> <bdi>" + h(r.normalized) + "</bdi></p>" : ""}
  ${r.aiError ? '<p class="warn">' + h(r.aiError) + "</p>" : ""}
  ${r.evidenceOnly ? "<p>مقاطع بحث محلي للمراجعة، وليست إجابة تشخيصية من نموذج.</p>" : ""}
- ${r.danger ? '<p class="warn">توقّف عن الفحص وصعّد الحالة لمختص مؤهل. لن تُعرض خطوات لهذا الخطر.</p>' : r.done ? "<p>جهّزت لك مسودة صيانة. راجعها واعتمدها للحفظ.</p>" : r.aiError && !entries ? "<p>لم يتم التحقق من إجابة. جرّب مرة أخرى أو راجع الدليل الأصلي.</p>" : entries ? '<p class="warn">للفني المؤهل فقط. اتبع إجراء عزل الطاقة والقفل والتعليق المعتمد قبل فتح الجهاز. النتائج للمراجعة وليست تشخيصًا مؤكدًا.</p>' + entries : "<p>ما لقيت جوابًا موثّقًا في الأدلة المتاحة. " + h(r.question) + "</p>"}
+ ${r.danger ? '<p class="warn">توقّف عن الفحص وصعّد الحالة لمختص مؤهل. لن تُعرض خطوات لهذا الخطر.</p>' : r.done ? "<p>جهّزت لك مسودة صيانة. راجعها واعتمدها للحفظ.</p>" : r.aiError && !entries ? "<p>لم يتم التحقق من إجابة. جرّب مرة أخرى أو راجع الدليل الأصلي.</p>" : entries ? '<p class="warn">للفني المؤهل فقط. اتبع إجراء عزل الطاقة والقفل والتعليق المعتمد قبل فتح الجهاز. النتائج للمراجعة وليست تشخيصًا مؤكدًا.</p>' + entries : r.notFound ? "<p>ما لقيت جوابًا موثّقًا في الأدلة المتاحة. " + h(r.question) + "</p>" : r.question ? "<p>" + h(r.question) + "</p>" : ""}
  ${m.note ? "<p>" + h(m.note) + "</p>" : ""}
  ${last ? '<div class="flex">' + (entries ? btn("ما انحلّت", "retry", "rotate-ccw", "outline") : "") + (c.status !== "escalated" ? btn("أحتاج مساعدة", "escalate", "headset", "outline") : "") + (asset ? btn("أمر عمل", "order", "clipboard-plus", "primary") : "") + suggestions.map((p) => btn("طلب " + h(p.title), "request", "package", "outline", p.id)).join("") + "</div>" : ""}</div>`;
 }
@@ -294,7 +300,7 @@ const docrow = (d) =>
       d.status === "failed" ? "red" : "",
     ) +
       source({ doc: d.id, page: 1, name: "عرض" }) +
-      (d.ext
+      (d.ext && d.status === "ready"
         ? '<a href="/api/file/' + d.id + '" target="_blank">الأصل</a>'
         : "") +
       (docs() && !d.old
@@ -313,7 +319,7 @@ function library() {
 const chatrow = (c) =>
   row(
     "<strong>" +
-      h(c.messages[0].q) +
+      h(c.messages[0].q || c.messages[0].query || "صورة مرفقة") +
       "</strong><p>" +
       title(c.asset) +
       " • " +
@@ -560,7 +566,7 @@ function team() {
 function settings() {
   return (
     box(
-      "<h2>إعدادات الجهة</h2><p>بيئة عرض مفتوحة. لا ترفع مستندات سرية. قد يرسل المتصفح الصوت لخدمة التعرف التابعة له. البحث المحلي لا يرسل النصوص. عند تفعيل النموذج الخارجي يُرسل السؤال والمقاطع إلى المزوّد المهيأ، وقد تُرسل نصوص الأدلة كاملةً لإنشاء متجهات البحث.</p>" +
+      "<h2>إعدادات الجهة</h2><p>بيئة عرض مفتوحة. لا ترفع مستندات سرية. قد يرسل المتصفح الصوت لخدمة التعرف التابعة له. البحث المحلي لا يرسل النصوص. عند تفعيل النموذج الخارجي تُرسل الصور والسؤال والمقاطع إلى OpenAI وقد تُرسل إلى Gemini تلقائيًا عند التعذّر، وقد تُرسل نصوص الأدلة كاملةً لإنشاء متجهات البحث.</p>" +
         form(
           "settings",
           input("name", "الجهة", s.name) +
@@ -590,20 +596,19 @@ function settings() {
   );
 }
 function platform() {
-  return box(
-    list(s.platform, (p) =>
-      row(
-        h(p.name),
-        "الأسئلة " +
-          p.questions +
-          " • طلبات النموذج " +
-          p.calls +
-          " • اعتماد " +
-          p.approved +
-          " من " +
-          p.orders +
-          " • التكلفة غير مهيأة",
-      ),
+  return list(s.platform, (p) =>
+    box(
+      "<h2>" +
+        h(p.name) +
+        "</h2><p>تكلفة الطلبات المسعّرة بالدولار $" +
+        p.usage.reduce((sum, item) => sum + (item.usd ?? 0), 0).toFixed(5) +
+        "</p>" +
+        list([...p.usage].reverse(), (item) =>
+          row(
+            h(item.model) + " • " + h(item.purpose) + " • " + time(item.time),
+            item.usd == null ? "التكلفة غير متاحة" : "$" + item.usd.toFixed(6),
+          ),
+        ),
     ),
   );
 }
@@ -680,7 +685,7 @@ function order(index, standalone = false) {
           title(asset) +
           "</strong>"
         : assets()) +
-        area("issue", "الشكوى", c?.messages[0].q) +
+        area("issue", "الشكوى", c?.messages[0].q || c?.messages[0].query) +
         area("cause", "السبب الفعلي", cause) +
         area("action", "الإجراء المنفذ", m?.answer.done ? q : "") +
         input(
@@ -706,12 +711,13 @@ async function refresh() {
   if (!s.user) return render();
   if (!get(s.assets, asset) && !globalSearch) asset = s.assets?.[0]?.id || "";
   render();
+  if (photos.length) renderPhotos();
   if ($("#stream")) $("#stream").scrollTop = $("#stream").scrollHeight;
 }
 function navigate(next) {
   dialog.close();
   view = next;
-  file = null;
+  resetPhotos();
   render();
   window.scrollTo(0, 0);
   if ($("#stream")) $("#stream").scrollTop = $("#stream").scrollHeight;
@@ -735,10 +741,11 @@ async function run(op, b) {
   dialog.close();
   if (result.chat) {
     chat = result.chat;
-    file = null;
+    resetPhotos();
   }
   if (result.asset) {
     asset = result.asset;
+    resetPhotos();
     chat = "";
     globalSearch = false;
   }
@@ -767,7 +774,7 @@ async function action(act, key) {
       break;
     case "logout":
       await api("logout", {});
-      file = null;
+      resetPhotos();
       chat = "";
       view = "diagnosis";
       globalSearch = false;
@@ -829,11 +836,15 @@ async function action(act, key) {
     case "photo":
       $("#photo").click();
       break;
-    case "clear":
-      file = null;
-      $("#photo").value = "";
-      $("#attachment").innerHTML = "";
+    case "camera":
+      $("#camera").click();
       break;
+    case "clear": {
+      const [removed] = photos.splice(Number(key), 1);
+      if (removed) URL.revokeObjectURL(removed.preview);
+      renderPhotos();
+      break;
+    }
     case "scan": {
       modal(
         "امسح رمز الجهاز",
@@ -1054,6 +1065,8 @@ dialog.onclose = async () => {
 document.onclick = (e) => {
   const b = e.target.closest("[data-act]");
   if (!b || loading) return;
+  if (preparingPhoto && ["photo", "camera", "clear"].includes(b.dataset.act))
+    return;
   action(b.dataset.act, b.dataset.id).catch((e) => toast(e.message));
 };
 document.oninput = (e) => {
@@ -1064,29 +1077,122 @@ document.oninput = (e) => {
       x.hidden = !x.textContent
         .toLowerCase()
         .includes(e.target.value.toLowerCase());
-  if (e.target.id === "calendar")
+  if (e.target.id === "calendar") {
     $("#agenda").innerHTML = list(
       s.tasks.filter((t) => !e.target.value || t.due === e.target.value),
       taskrow,
     );
+    icons();
+  }
 };
-document.onchange = async (e) => {
-  if (e.target.id !== "photo" || !e.target.files[0]) return;
-  const form = new FormData(),
-    field = $("textarea");
-  file = e.target.files[0];
-  form.set("file", file);
-  $("#attachment").innerHTML = h(file.name) + btn("", "clear", "x", "bare");
+function photoThumbnails(message) {
+  const all = message.images || (message.image ? [message.image] : []);
+  return (
+    '<div class="photo-list">' +
+    all
+      .map(
+        (key) =>
+          '<a href="/api/file/' +
+          h(key) +
+          '" target="_blank" rel="noopener"><img alt="صورة مرفقة" src="/api/file/' +
+          h(key) +
+          '"></a>',
+      )
+      .join("") +
+    "</div>"
+  );
+}
+function visualOutput(result) {
+  if (!result) return "";
+  const notice = result.notice
+    ? '<p class="warn">' + h(result.notice) + "</p>"
+    : "";
+  return (
+    notice +
+    result.observations
+      .map(
+        (photo, i) =>
+          "<p><strong>الصورة " +
+          (i + 1) +
+          "</strong> " +
+          h(
+            [photo.observation, photo.model, ...photo.codes, photo.guidance]
+              .filter(Boolean)
+              .join(" • "),
+          ) +
+          "</p>",
+      )
+      .join("")
+  );
+}
+function resetPhotos() {
+  photoGeneration++;
+  for (const photo of photos) URL.revokeObjectURL(photo.preview);
+  photos = [];
+}
+function renderPhotos() {
+  const target = $("#attachment");
+  if (!target) return;
+  target.innerHTML = photos
+    .map(
+      (photo, i) =>
+        '<div><img alt="معاينة الصورة ' +
+        (i + 1) +
+        '" src="' +
+        photo.preview +
+        '">' +
+        btn("حذف الصورة", "clear", "x", "bare", i) +
+        "</div>",
+    )
+    .join("");
   icons();
-  toast("جاري قراءة الرمز…");
+}
+async function compressPhoto(file) {
+  if (file.size > 20 * 1024 * 1024)
+    throw Error("حجم الصورة يتجاوز ٢٠ ميغابايت");
+  const image = await createImageBitmap(file);
   try {
-    const r = await api("do/photo", form);
-    if (file === form.get("file")) {
-      field.value += " " + r.text;
-      toast("راجع الرمز قبل الإرسال");
+    const canvas = document.createElement("canvas");
+    const scale = Math.min(1, 1600 / Math.max(image.width, image.height));
+    canvas.width = Math.max(1, Math.round(image.width * scale));
+    canvas.height = Math.max(1, Math.round(image.height * scale));
+    const ctx = canvas.getContext("2d", { alpha: false });
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const data = await new Promise((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", 0.82),
+    );
+    if (!data || data.size > 2 * 1024 * 1024) throw Error("تعذّر ضغط الصورة");
+    return data;
+  } finally {
+    image.close();
+  }
+}
+document.onchange = async (e) => {
+  if (!["photo", "camera"].includes(e.target.id) || preparingPhoto || loading)
+    return;
+  const incoming = Array.from(e.target.files);
+  if (!incoming.length) return;
+  e.target.value = "";
+  const generation = photoGeneration;
+  preparingPhoto = true;
+  const stage = $("#analysis-progress");
+  if (stage) stage.textContent = "ضغط الصور ومعاينتها…";
+  if (incoming.length > 3 - photos.length)
+    toast("يمكن إرفاق ثلاث صور لكل رسالة");
+  try {
+    for (const file of incoming.slice(0, 3 - photos.length)) {
+      const data = await compressPhoto(file);
+      if (generation !== photoGeneration) return;
+      photos.push({ data, preview: URL.createObjectURL(data) });
+      renderPhotos();
     }
-  } catch (e) {
-    toast(e.message);
+  } catch {
+    toast("تعذّر فتح الصورة. جرّب JPG أو PNG بحجم أصغر.");
+  } finally {
+    preparingPhoto = false;
+    if (stage) stage.textContent = "";
   }
 };
 document.onkeydown = (e) => {
@@ -1102,8 +1208,9 @@ document.onkeydown = (e) => {
 };
 document.onsubmit = async (e) => {
   e.preventDefault();
-  if (loading) return;
+  if (loading || preparingPhoto) return;
   loading = true;
+  let progressTimer;
   const f = e.target,
     b = new FormData(f),
     op = f.dataset.op,
@@ -1117,13 +1224,27 @@ document.onsubmit = async (e) => {
       if (op === "ask") {
         b.set("id", chat);
         b.set("asset", asset);
-        if (file) b.set("file", file);
+        if (!String(b.get("q")).trim() && !photos.length)
+          throw Error("اكتب وصفًا أو أرفق صورة");
+        for (const photo of photos) b.append("photos", photo.data, "photo.jpg");
+        const job = crypto.randomUUID();
+        b.set("job", job);
+        const stage = $("#analysis-progress");
+        stage.textContent = photos.length ? "إرسال الصور…" : "إرسال الوصف…";
+        progressTimer = setInterval(async () => {
+          try {
+            const { stage: current } = await api("progress/" + job);
+            if (current && stage.isConnected) stage.textContent = current + "…";
+          } catch {}
+        }, 450);
       }
       await run(op, b);
     }
   } catch (e) {
     toast(e.message);
   } finally {
+    clearInterval(progressTimer);
+    if ($("#analysis-progress")) $("#analysis-progress").textContent = "";
     button.disabled = false;
     loading = false;
   }
@@ -1132,14 +1253,21 @@ async function init() {
   try {
     s = await api("state");
     if (params.has("invite")) {
-      await api("login", { invite: params.get("invite") });
+      try {
+        await api("login", { invite: params.get("invite") });
+      } catch (error) {
+        if (error.message !== "الدعوة غير صالحة") throw error;
+        toast(error.message);
+      }
       history.replaceState(null, "", "/");
     } else if (!s.user && !sessionStorage.visited)
       await api("login", { role: "manager" });
     sessionStorage.visited = "1";
     await refresh();
-    if (params.has("asset") && asset !== params.get("asset"))
-      toast("الجهاز غير متاح في هذه الجهة");
+    if (s.user && params.has("asset") && asset !== params.get("asset")) {
+      toast("الجهاز غير متاح في هذه الجهة. اختر الجهاز الصحيح.");
+      navigate("devices");
+    }
   } catch (e) {
     app.innerHTML =
       '<main class="login">' +
@@ -1170,5 +1298,7 @@ setInterval(async () => {
     !dialog.open &&
     !loading
   )
-    await refresh();
+    await refresh().catch(() =>
+      toast("انقطع الاتصال. ستتم إعادة المحاولة تلقائيًا."),
+    );
 }, 1800);

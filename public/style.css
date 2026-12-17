@@ -729,6 +729,72 @@ summary {
   .composer textarea {
     height: 46px;
   }
+  .tools .primary {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding-inline: 13px;
+  }
+  .tools .bare,
+  .photo-list button {
+    font-size: 0;
+    width: 40px;
+    height: 40px;
+    gap: 0;
+    padding: 0;
+    background: #f1f6f5;
+  }
+  .tools .bare span,
+  .photo-list button span {
+    display: none;
+  }
+  .tools .bare svg {
+    width: 22px;
+    height: 22px;
+  }
+  .tools .flex {
+    flex-wrap: nowrap;
+  }
+  .tools {
+    gap: 4px;
+  }
+  .hero > div .flex {
+    flex-wrap: nowrap;
+  }
+  .hero button {
+    white-space: nowrap;
+  }
+  .hero button svg {
+    width: 14px;
+  }
+  .hero h1 {
+    overflow-wrap: anywhere;
+  }
+  .photo-list > div {
+    position: relative;
+  }
+  .photo-list button {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 28px;
+    height: 28px;
+  }
+  .photo-list img,
+  .mine .photo-list img {
+    width: 68px;
+    height: 56px;
+  }
+  #stream {
+    min-height: 130px;
+  }
+  .chat:has(#attachment img) {
+    height: auto;
+    min-height: 495px;
+  }
+  .chat:has(#attachment img) #stream {
+    max-height: 360px;
+  }
+
   .spark {
     width: 44px;
     height: 44px;
@@ -780,4 +846,39 @@ summary {
   .hero > div {
     width: 68%;
   }
+  .hero > div .flex {
+    width: 145%;
+  }
+  .hero img {
+    max-height: 108px;
+  }
+  .hero .meta {
+    flex-wrap: wrap;
+  }
+  .tools .primary svg {
+    flex-shrink: 0;
+  }
+}
+
+.photo-list {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.photo-list img,
+.mine .photo-list img {
+  width: 88px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.photo-list button {
+  font-size: 12px;
+}
+#analysis-progress:empty {
+  display: none;
+}
+#analysis-progress {
+  color: var(--green);
+  font-weight: 700;
 }
